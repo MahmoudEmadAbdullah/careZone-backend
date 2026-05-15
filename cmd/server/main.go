@@ -1,7 +1,7 @@
 package main
 
 import (
-	"fmt"
+	"careZone-backend/internal/cores/user"
 	"log"
 	"net/http"
 	"os"
@@ -12,22 +12,30 @@ import (
 func main() {
 	// load env
 	err := godotenv.Load()
-
-	fmt.Println(err)
-
 	if err != nil {
 		log.Fatal("error loading env :", err)
 	}
 
 	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
 
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintln(w, "server is running")
-	})
+	// router
+	mux := http.NewServeMux()
+
+	// temporary service
+	userService := &user.Service{}
+
+	// handler
+	userHandler := user.NewHandler(userService)
+
+	// register routes
+	userHandler.Routes(mux)
 
 	log.Println("server is running on port :", port)
 
-	err = http.ListenAndServe(":"+port, nil)
+	err = http.ListenAndServe(":"+port, mux)
 
 	if err != nil {
 		log.Fatal("server start failed :", err)
