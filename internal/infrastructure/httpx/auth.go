@@ -2,7 +2,6 @@ package httpx
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -26,7 +25,6 @@ var authUserKey = ctxKey{}
 func RequireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		token := extractBearer(r.Header.Get("Authorization"))
-		fmt.Println("token :", token)
 		if token == "" {
 			WriteError(w, r, Unauthorized("التوكين مفقود"))
 			return
