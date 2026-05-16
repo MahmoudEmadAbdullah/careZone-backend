@@ -21,18 +21,20 @@ func NewService(db *mongo.Database) *Service {
 }
 
 // FindLogged returns the authenticated user's record.
-func (s *Service) FindLogged(ctx context.Context, userID string) (*User, error) {
-	var u User
+func (s *Service) FindLoggedUser(ctx context.Context, userID string) (*User, error) {
+	var user User
+
 	id, err := primitive.ObjectIDFromHex(userID)
 	if err != nil {
 		return nil, httpx.NotFound("المستخدم غير موجود")
 	}
 
-	if err := s.collection.FindOne(ctx, bson.M{"_id": id, "deleted": false}).Decode(&u); err != nil {
+	if err := s.collection.FindOne(ctx, bson.M{"_id": id, "deleted": false}).Decode(&user); err != nil {
 		if errors.Is(err, mongo.ErrNoDocuments) {
 			return nil, httpx.NotFound("المستخدم غير موجود")
 		}
 		return nil, err
 	}
-	return &u, nil
+
+	return &user, nil
 }

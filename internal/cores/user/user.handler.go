@@ -5,23 +5,19 @@ import (
 	"net/http"
 )
 
-// Handler is a thin transport layer — DTO binding, calling Service, mapping
-// to JSON. All business decisions stay in Service.
 type Handler struct {
-	svc *Service
+	userService *Service
 }
 
-func NewHandler(svc *Service) *Handler { return &Handler{svc: svc} }
+func NewHandler(userService *Service) *Handler { return &Handler{userService: userService} }
 
-// Routes registers the user endpoints. /v1 prefix is applied here for
-// proximity to the routes themselves.
-func (h *Handler) Routes(mux *http.ServeMux) {
-	mux.Handle("GET /v1/users/find-me", httpx.RequireAuth(http.HandlerFunc(h.findMe)))
+func (handler *Handler) Routes(mux *http.ServeMux) {
+	mux.Handle("GET /v1/users/find-me", httpx.RequireAuth(http.HandlerFunc(handler.findMe)))
 }
 
-func (h *Handler) findMe(w http.ResponseWriter, r *http.Request) {
-	u := httpx.CurrentUser(r)
-	user, err := h.svc.FindLogged(r.Context(), u.ID)
+func (handler *Handler) findMe(w http.ResponseWriter, r *http.Request) {
+	currentUser := httpx.CurrentUser(r)
+	user, err := handler.userService.FindLoggedUser(r.Context(), currentUser.ID)
 	if err != nil {
 		httpx.WriteError(w, r, err)
 		return
